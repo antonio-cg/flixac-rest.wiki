@@ -30,143 +30,143 @@ update-rc.d nginx defaults
 
 edit /usr/local/nginx/config/nginx.conf
 
-> ```#start nginx.conf file```
-> ```user  www-data;```
-> ```worker_processes  1;```
+> user  www-data;
+> worker_processes  1;
 
-> ```error_log  logs/error.log;```
-> ```error_log  logs/error.log  notice;```
-> ```error_log  logs/error.log  info;```
-> ```error_log  logs/debug.log  debug;```
+> error_log  logs/error.log;
+> error_log  logs/error.log  notice;
+> error_log  logs/error.log  info;
+> error_log  logs/debug.log  debug;
 
 
-> ```events {```
->     ```worker_connections  1024;```
-> ```}```
+> events {
+>     worker_connections  1024;
+> }
 
-> ```#rtmp end-point ```
-> ```rtmp {```
->     ```server {```
->         ```listen 1935;```
->         ```chunk_size 4000;```
-> 	```application live{```
-> 	    ```live on;```
->             ```# Turn on HLS```
-> 	    ```hls_nested on;```
->             ```hls_path /var/hls; #path to store hls ```
-> 	    ```hls on;```
->             ```hls_fragment 3;```
->             ```hls_playlist_length 60;```
->             ```# disable consuming the stream from nginx as rtmp```
->             ```#deny play all;```
-> 	   	```allow 127.0.0.1;```
->         ```deny all;```
-> 	```}	```
+> #rtmp end-point 
+> rtmp {
+>     server {
+>         listen 1935;
+>         chunk_size 4000;
+> 	a
+> 	pplication live{
+> 	    live on;
+>             # Turn on HLS
+> 	    hls_nested on;
+>             hls_path /var/hls; #path to store hls 
+> 	    hls on;
+>             hls_fragment 3;
+>             hls_playlist_length 60;
+>             # disable consuming the stream from nginx as rtmp
+>             #deny play all;
+> 	   	allow 127.0.0.1;
+>         deny all;
+> 	}	
 
->     ```}```
-> ```}```
+>     }
+> }
 
-> ```http {```
-> 	```keepalive_timeout  65;```
+> http {
+> 	keepalive_timeout  65;
 > 	                
 
-> 	```# vod caches```
-> 		```vod_metadata_cache metadata_cache 32m;```
-> 		```vod_response_cache response_cache 128m;```
+> 	# vod caches
+> 		vod_metadata_cache metadata_cache 32m;
+> 		vod_response_cache response_cache 128m;
 
-> 	```server {```
-> 		```root /var;```
-> 		```server_name 157.245.3.194;```
->         ```index index.php index.html```
-> 		```# vod settings```
-> 		```#vod_mode mapped;```
-> 		```#vod_remote_upstream_location /proxy;```
-> 		```vod_last_modified 'Sun, 19 Nov 2000 08:52:00 GMT';```
-> 		```vod_last_modified_types *;```
-> 		```vod_max_upstream_headers_size 16k;```
-> 		```# vod caches```
-> 		```vod_mapping_cache mapping_cache 5m;```
-> 		```# gzip manifests```
-> 		```gzip on;```
-> 		```gzip_types application/vnd.apple.mpegurl;```
+> 	server {
+> 		root /var;
+> 		server_name 157.245.3.194;
+>         index index.php index.html
+> 		# vod settings
+> 		#vod_mode mapped;
+> 		#vod_remote_upstream_location /proxy;
+> 		vod_last_modified 'Sun, 19 Nov 2000 08:52:00 GMT';
+> 		vod_last_modified_types *;
+> 		vod_max_upstream_headers_size 16k;
+> 		# vod caches
+> 		vod_mapping_cache mapping_cache 5m;
+> 		# gzip manifests
+> 		gzip on;
+> 		gzip_types application/vnd.apple.mpegurl;
 > 		
 
-> 		```# file handle caching / aio```
-> 		```open_file_cache          max=1000 inactive=5m;```
-> 		```open_file_cache_valid    2m;```
-> 		```open_file_cache_min_uses 1;```
-> 		```open_file_cache_errors   on;```
-> 		```aio on;```
+> 		# file handle caching / aio
+> 		open_file_cache          max=1000 inactive=5m;
+> 		open_file_cache_valid    2m;
+> 		open_file_cache_min_uses 1;
+> 		open_file_cache_errors   on;
+> 		aio on;
 > 		
-> 		```#configuration for vod-module```
-> 		```location /json {```
-> 			```access_log on;```
-> 			```error_log on;```
-> 			```log_not_found on;```
-> 			```try_files $uri $uri/```
->             ```alias /json;```
-> 		```}```
+> 		#configuration for vod-module
+> 		location /json {
+> 			access_log on;
+> 			error_log on;
+> 			log_not_found on;
+> 			try_files $uri $uri/
+>             alias /json;
+> 		}
 > 		
-> 		```location  /local/ {```
-> 			```alias /var/json/;```
-> 			```access_log on;```
-> 			```vod hls;```
-> 			```vod_mode mapped;```
-> 			```add_header Access-Control-Allow-Headers '*';```
-> 			```add_header Access-Control-Expose-Headers 'Server,range,Content-Length,Content-Range';```
-> 			```add_header Access-Control-Allow-Methods 'GET, HEAD, OPTIONS';```
-> 			```add_header Access-Control-Allow-Origin '*';```
-> 			```expires 1d;```
-> 		```}```
+> 		location  /local/ {
+> 			alias /var/json/;
+> 			access_log on;
+> 			vod hls;
+> 			vod_mode mapped;
+> 			add_header Access-Control-Allow-Headers '*';
+> 			add_header Access-Control-Expose-Headers 'Server,range,Content-Length,Content-Range';
+> 			add_header Access-Control-Allow-Methods 'GET, HEAD, OPTIONS';
+> 			add_header Access-Control-Allow-Origin '*';
+> 			expires 1d;
+> 		}
 
-> 		```location ~ /proxy/([^/]+)/(.*) {```
-> 			```internal;```
-> 			```proxy_pass ://;```
-> 			```proxy_ssl_server_name on;```
-> 			```proxy_buffering off;```
-> 			```resolver 8.8.8.8;```
-> 		```}	```
+> 		location ~ /proxy/([^/]+)/(.*) {
+> 			internal;
+> 			proxy_pass ://;
+> 			proxy_ssl_server_name on;
+> 			proxy_buffering off;
+> 			resolver 8.8.8.8;
+> 		}	
 
-> 		```location ~ ^/json/ {```
-> 			```vod hls;```
-> 			```vod_mode mapped;```
-> 			```vod_remote_upstream_location /proxy;```
-> 			```add_header Access-Control-Allow-Headers '*';```
-> 			```add_header Access-Control-Expose-Headers 'Server,range,Content-Length,Content-Range';```
-> 			```add_header Access-Control-Allow-Methods 'GET, HEAD, OPTIONS';```
-> 			```add_header Access-Control-Allow-Origin '*';```
-> 			```expires 100d;```
-> 		```}```
-> 		```#end vod-module configuration```
+> 		location ~ ^/json/ {
+> 			vod hls;
+> 			vod_mode mapped;
+> 			vod_remote_upstream_location /proxy;
+> 			add_header Access-Control-Allow-Headers '*';
+> 			add_header Access-Control-Expose-Headers 'Server,range,Content-Length,Content-Range';
+> 			add_header Access-Control-Allow-Methods 'GET, HEAD, OPTIONS';
+> 			add_header Access-Control-Allow-Origin '*';
+> 			expires 100d;
+> 		}
+> 		#end vod-module configuration
 
-> 		```#rtpm module for hls live-stream```
-> 		```location /hls {```
->             ```root /var/;```
-> 	    	```add_header 'Cache-Control' 'no-cache';```
+> 		#rtpm module for hls live-stream
+> 		location /hls {
+>             root /var/;
+> 	    	add_header 'Cache-Control' 'no-cache';
 
->             ```# CORS setup```
->             ```add_header 'Access-Control-Allow-Origin' '*' always;```
->             ```add_header 'Access-Control-Expose-Headers' 'Content-Length';```
+>             # CORS setup
+>             add_header 'Access-Control-Allow-Origin' '*' always;
+>             add_header 'Access-Control-Expose-Headers' 'Content-Length';
 
->             ```# allow CORS preflight requests```
->             ```if ($request_method = 'OPTIONS') {```
->                 ```add_header 'Access-Control-Allow-Origin' '*';```
->                 ```add_header 'Access-Control-Max-Age' 1728000;```
->                 ```add_header 'Content-Type' 'text/plain charset=UTF-8';```
->                 ```add_header 'Content-Length' 0;```
->                 ```return 204;```
->             ```}```
+>             # allow CORS preflight requests
+>             if ($request_method = 'OPTIONS') {
+>                 add_header 'Access-Control-Allow-Origin' '*';
+>                 add_header 'Access-Control-Max-Age' 1728000;
+>                 add_header 'Content-Type' 'text/plain charset=UTF-8';
+>                 add_header 'Content-Length' 0;
+>                 return 204;
+>             }
 
->             ```types {```
->                 ```application/dash+xml mpd;```
->                 ```application/vnd.apple.mpegurl m3u8;```
->                 ```video/mp2t ts;```
->             ```}```
->         ```}```
+>             types {
+>                 application/dash+xml mpd;
+>                 application/vnd.apple.mpegurl m3u8;
+>                 video/mp2t ts;
+>             }
+>         }
 
-> 		```}```
-> ```}```
-> ```##end nginx.conf file```
+> 		}
+> }
+
 
 installing ffmpeg 
 
